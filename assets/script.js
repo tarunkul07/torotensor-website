@@ -175,6 +175,11 @@ if (interestField && params.get('interest')) {
     enablement: 'Enterprise AI Enablement',
     'capability-building': 'AI Capability Building',
     'discovery-sprint': 'Workflow Discovery Sprint',
+    engineering: 'Applied AI Engineering',
+    private: 'Private AI / Efficient Deployment',
+    vision: 'Computer Vision / Multimodal AI',
+    businessagent: 'BusinessAgent OS / Agentic AI',
+    docsmind: 'DocsMind / Document Intelligence',
     automation: 'AI Workflow Automation / Document Intelligence',
     'document-intelligence': 'AI Workflow Automation / Document Intelligence'
   };
@@ -186,36 +191,29 @@ if (interestField && params.get('interest')) {
 
 document.querySelectorAll('[data-lead-form]').forEach((form) => {
   const status = form.querySelector('.form-status');
-  form.addEventListener('submit', (event) => {
+  const submit = form.querySelector('[type="submit"]');
+  const show = (message) => { if (status) { status.textContent = message; status.classList.add('visible'); } };
+  let busy = false;
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    if (!form.reportValidity()) return;
-    if (form.elements.website?.value) return;
-
-    const data = new FormData(form);
-    const lines = [
-      'Hello ToroTensor Team,',
-      '',
-      'I would like to discuss a company-specific AI engagement.',
-      '',
-      `Name: ${data.get('name') || ''}`,
-      `Work email: ${data.get('email') || ''}`,
-      `Company: ${data.get('company') || ''}`,
-      `Role / department: ${data.get('role') || ''}`,
-      `Primary interest: ${data.get('interest') || ''}`,
-      `Approximate team size: ${data.get('team_size') || ''}`,
-      '',
-      'Current challenge:',
-      `${data.get('challenge') || ''}`,
-      '',
-      `Source: ${data.get('utm_source') || 'Direct website'}`
-    ];
-    const subject = encodeURIComponent(`AI engagement enquiry — ${data.get('company') || data.get('name') || 'Website lead'}`);
-    const body = encodeURIComponent(lines.join('\n'));
-    if (status) {
-      status.textContent = 'Your email application will open with the enquiry prepared. Please review it and press Send. If it does not open, email info@torotensor.com directly.';
-      status.classList.add('visible');
-    }
-    window.location.href = `mailto:info@torotensor.com?subject=${subject}&body=${body}`;
+    if (busy || !form.reportValidity() || form.elements.website?.value) return;
+    busy = true; submit.disabled = true; submit.textContent = 'Submitting…';
+    const data = Object.fromEntries(new FormData(form));
+    status?.querySelector('a')?.remove();
+    show('Submitting your enquiry…');
+    try {
+      const response = await fetch('/api/leads', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)});
+      if (!response.ok) throw new Error('Online submission unavailable');
+      const result = await response.json();
+      if (result.ok !== true || typeof result.reference !== 'string') throw new Error('Unexpected response');
+      show('Thank you. Your enquiry has been received. Reference: ' + result.reference + '. We will contact you to discuss the next step.');
+      form.reset();
+    } catch {
+      show('Online submission could not be confirmed. Your details are still here. You can retry or send the enquiry by email. If you already submitted, please mention that in your message.');
+      const subject = encodeURIComponent('AI initiative enquiry — ' + (data.company || data.name));
+      const body = encodeURIComponent(['Hello ToroTensor Team,','','Name: '+data.name,'Work email: '+data.email,'Company: '+data.company,'Role: '+(data.role||''),'Phone: '+(data.phone||''),'Interest: '+data.interest,'Team size: '+(data.team_size||''),'','Business challenge:',data.challenge].join('\n'));
+      const link = document.createElement('a'); link.href = 'mailto:info@torotensor.com?subject='+subject+'&body='+body; link.textContent = 'Open prepared email'; link.className = 'text-link'; status?.append(document.createElement('br'),link);
+    } finally { busy = false; submit.disabled = false; submit.textContent = 'Submit Enquiry'; }
   });
 });
 
