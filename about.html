@@ -3,10 +3,15 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>About ToroTensor | Enterprise AI Enablement</title><meta name="description" content="ToroTensor helps organizations move from AI experimentation to practical adoption through capability building, workflow automation, and applied AI solutions."><link rel="canonical" href="https://torotensor.com/about.html"><meta name="theme-color" content="#f7f9fc"><meta property="og:type" content="website"><meta property="og:title" content="About ToroTensor"><meta property="og:description" content="Research-informed Enterprise AI Enablement, workflow automation, and applied AI solutions."><meta property="og:url" content="https://torotensor.com/about.html"><meta property="og:image" content="https://torotensor.com/assets/og-image.png"><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/style.css">
 <style>
-/* Compact advisor cards; director profile and other sections remain unchanged. */
+/* Balanced leadership and advisor portraits; scoped to the About page. */
+.leadership-advisors .leadership-profile{grid-template-columns:minmax(0,316px) minmax(0,1fr);min-height:0}
+.leadership-advisors .leadership-photo{width:calc(100% - 48px);max-width:260px;height:auto;aspect-ratio:1/1;justify-self:center;margin:24px;border-radius:20px}
+.leadership-advisors .leadership-profile .profile-content{padding:30px 36px 30px 12px}
+@media(max-width:880px){.leadership-advisors .leadership-profile{grid-template-columns:minmax(0,34%) minmax(0,1fr)}.leadership-advisors .leadership-photo{width:calc(100% - 32px);margin:16px}.leadership-advisors .leadership-profile .profile-content{padding:24px 24px 24px 8px}}
+@media(max-width:700px){.leadership-advisors .leadership-profile{grid-template-columns:minmax(0,1fr)}.leadership-advisors .leadership-photo{width:calc(100% - 48px);max-width:220px;margin:24px 24px 0}.leadership-advisors .leadership-profile .profile-content{padding:24px}}
 .advisors-subsection{margin-top:46px;padding-top:34px;gap:18px}
 .advisors-subsection .advisor-grid{gap:16px}
-.advisors-subsection .advisor-profile .profile-photo-wrap{width:108px;height:108px;aspect-ratio:1/1;margin:20px 20px 0;border-radius:16px;flex:none}
+.advisors-subsection .advisor-profile .profile-photo-wrap{width:140px;height:140px;max-width:calc(100% - 40px);aspect-ratio:1/1;margin:20px 20px 0;border-radius:16px;flex:none}
 .advisors-subsection .advisor-profile .profile-content{padding:16px 20px 20px}
 .advisors-subsection .advisor-profile .profile-name{font-size:1.27rem;line-height:1.25;margin-bottom:5px}
 .advisors-subsection .advisor-domain{font-size:.8rem;line-height:1.45;margin-bottom:8px}
@@ -14,7 +19,7 @@
 .advisors-subsection .advisor-profile .profile-bio{font-size:.91rem;line-height:1.55;margin-bottom:14px}
 .advisors-subsection .expertise-tags{gap:5px}
 .advisors-subsection .expertise-tags li{font-size:.68rem;padding:5px 8px}
-@media(max-width:700px){.advisors-subsection{margin-top:36px;padding-top:28px}.advisors-subsection .advisor-profile .profile-photo-wrap{width:96px;height:96px}}
+@media(max-width:700px){.advisors-subsection{margin-top:36px;padding-top:28px}.advisors-subsection .advisor-profile .profile-photo-wrap{width:120px;height:120px}}
 </style>
 </head>
 <body><a class="skip-link" href="#main">Skip to main content</a><header class="site-header"><div class="container header-inner"><a class="brand" href="index.html" aria-label="ToroTensor home"><span class="brand-mark">TT</span><span class="brand-copy"><strong>TOROTENSOR</strong><small>AI Enablement &amp; Engineering</small></span></a><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-navigation">Menu</button><nav class="main-nav" id="main-navigation" aria-label="Main navigation"><a href="index.html">Home</a><a href="corporate-ai-enablement.html">AI Enablement</a>
