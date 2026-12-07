@@ -190,30 +190,43 @@ if (interestField && params.get('interest')) {
 }
 
 document.querySelectorAll('[data-lead-form]').forEach((form) => {
-  const status = form.querySelector('.form-status');
-  const submit = form.querySelector('[type="submit"]');
-  const show = (message) => { if (status) { status.textContent = message; status.classList.add('visible'); } };
-  let busy = false;
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    if (busy || !form.reportValidity() || form.elements.website?.value) return;
-    busy = true; submit.disabled = true; submit.textContent = 'Submitting…';
-    const data = Object.fromEntries(new FormData(form));
-    status?.querySelector('a')?.remove();
-    show('Submitting your enquiry…');
-    try {
-      const response = await fetch('/api/leads', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)});
-      if (!response.ok) throw new Error('Online submission unavailable');
-      const result = await response.json();
-      if (result.ok !== true || typeof result.reference !== 'string') throw new Error('Unexpected response');
-      show('Thank you. Your enquiry has been received. Reference: ' + result.reference + '. We will contact you to discuss the next step.');
-      form.reset();
-    } catch {
-      show('Online submission could not be confirmed. Your details are still here. You can retry or send the enquiry by email. If you already submitted, please mention that in your message.');
-      const subject = encodeURIComponent('AI initiative enquiry — ' + (data.company || data.name));
-      const body = encodeURIComponent(['Hello ToroTensor Team,','','Name: '+data.name,'Work email: '+data.email,'Company: '+data.company,'Role: '+(data.role||''),'Phone: '+(data.phone||''),'Interest: '+data.interest,'Team size: '+(data.team_size||''),'','Business challenge:',data.challenge].join('\n'));
-      const link = document.createElement('a'); link.href = 'mailto:info@torotensor.com?subject='+subject+'&body='+body; link.textContent = 'Open prepared email'; link.className = 'text-link'; status?.append(document.createElement('br'),link);
-    } finally { busy = false; submit.disabled = false; submit.textContent = 'Submit Enquiry'; }
+  const status=form.querySelector('.form-status'),submit=form.querySelector('[type="submit"]'),security=form.querySelector('[data-turnstile]');
+  const show=message=>{if(status){status.textContent=message;status.classList.add('visible')}};
+  let busy=false,widget=null,config=null;
+  const dataFor=()=>Object.fromEntries(new FormData(form));
+  const fallback=message=>{
+    const data=dataFor();show(message);
+    const subject=encodeURIComponent('AI initiative enquiry — '+(data.company||data.name||'New project'));
+    const body=encodeURIComponent(['Hello ToroTensor Team,','','Name: '+(data.name||''),'Email: '+(data.email||''),'Company: '+(data.company||''),'Phone: '+(data.phone||''),'Interest: '+(data.interest||''),'','Business requirements:',data.challenge||''].join('\n'));
+    const link=document.createElement('a');link.href='mailto:info@torotensor.com?subject='+subject+'&body='+body;link.textContent='Open prepared email';link.className='text-link';status?.append(document.createElement('br'),link);
+  };
+  const loadConfig=async()=>{
+    try{
+      const response=await fetch('/api/leads',{headers:{Accept:'application/json'},cache:'no-store'});
+      if(!response.ok)throw Error('Unavailable');const result=await response.json();
+      if(!result.enabled||!result.sitekey||!security)return null;
+      const script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';script.async=true;
+      await new Promise((resolve,reject)=>{script.onload=resolve;script.onerror=reject;document.head.appendChild(script)});
+      if(!window.turnstile)return null;
+      widget=window.turnstile.render(security,{sitekey:result.sitekey,action:'enquiry',theme:'auto',size:'flexible',appearance:'interaction-only'});
+      return result;
+    }catch{return null}
+  };
+  const configPromise=loadConfig().then(result=>{config=result;return result});
+  form.addEventListener('submit',async event=>{
+    event.preventDefault();if(busy||!form.reportValidity()||form.elements.website?.value)return;
+    busy=true;submit.disabled=true;submit.textContent='Submitting…';show('Checking submission availability…');
+    try{
+      await configPromise;
+      if(!config){fallback('Online submission is not available at the moment. You can send the prepared enquiry by email.');return}
+      const data=dataFor();if(!data['cf-turnstile-response']){show('Please complete the security verification and submit again.');return}
+      show('Submitting your enquiry…');
+      const response=await fetch('/api/leads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+      if(!response.ok)throw Error('Submission unavailable');
+      const result=await response.json();if(result.ok!==true||typeof result.reference!=='string')throw Error('Unexpected response');
+      show('Thank you. Your enquiry has been received. Reference: '+result.reference+'. We will contact you to discuss the next step.');form.reset();
+    }catch{fallback('Online submission could not be confirmed. Your details are still here. You can retry or send the prepared enquiry by email. If you already submitted, please mention that in your message.')}
+    finally{if(widget!==null)window.turnstile?.reset(widget);busy=false;submit.disabled=false;submit.textContent='Submit Enquiry'}
   });
 });
 
